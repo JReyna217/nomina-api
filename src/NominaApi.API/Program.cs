@@ -1,7 +1,10 @@
 using System.Threading.RateLimiting;
 using Microsoft.OpenApi;
+using NominaApi.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddInfrastructure(builder.Configuration);
 
 // MVC controllers (no Minimal APIs)
 builder.Services.AddControllers();
