@@ -50,18 +50,22 @@ public sealed class CfdiNominaRepository(ApplicationDbContext db) : ICfdiNominaR
 
     public async Task<DashboardFilters> GetFiltersAsync(Guid userId, CancellationToken ct = default)
     {
-        var mine = db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId);
-
-        var years = await mine.Select(c => c.FechaPago.Year).Distinct()
-            .OrderByDescending(y => y).ToListAsync(ct);
-
-        var emisores = await mine.GroupBy(c => c.EmisorRfc)
-            .Select(g => new EmisorOption(g.Key, g.Max(c => c.EmisorNombre)!))
-            .OrderBy(e => e.Nombre)
-            .ToListAsync(ct);
-
+        var years = await YearsQuery(userId).ToListAsync(ct);
+        var emisores = await EmisoresQuery(userId).ToListAsync(ct);
         return new DashboardFilters(years, emisores);
     }
+
+    internal IQueryable<int> YearsQuery(Guid userId) =>
+        db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId)
+            .Select(c => c.FechaPago.Year).Distinct()
+            .OrderByDescending(y => y);
+
+    // El OrderBy va antes de proyectar al record: EF no traduce ordenar sobre un constructor.
+    internal IQueryable<EmisorOption> EmisoresQuery(Guid userId) =>
+        db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId)
+            .GroupBy(c => c.EmisorRfc)
+            .OrderBy(g => g.Max(c => c.EmisorNombre))
+            .Select(g => new EmisorOption(g.Key, g.Max(c => c.EmisorNombre)!));
 
     public async Task<IReadOnlyList<MonthlyTotals>> GetMonthlyTotalsAsync(
         Guid userId, int year, string? rfc, CancellationToken ct = default) =>

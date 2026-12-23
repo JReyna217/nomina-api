@@ -20,6 +20,10 @@ public class CfdiQueryTranslationTests
         Assert.Contains("GROUP BY", monthly);
         Assert.Contains("\"EmisorRfc\" =", monthly);
 
+        var uid = Guid.NewGuid();
+        Assert.Contains("UserId", repo.YearsQuery(uid).ToQueryString());
+        Assert.Contains("GROUP BY", repo.EmisoresQuery(uid).ToQueryString());
+
         var list = repo.Filtered(Guid.NewGuid(), null, null).ToQueryString();
         Assert.Contains("\"UserId\" =", list);
     }
