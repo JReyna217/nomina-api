@@ -36,7 +36,7 @@ public class CfdiController(ICfdiBatchProcessorService batchProcessor, ICfdiServ
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default) =>
         Ok(await cfdiService.ListAsync(User.GetUserId(), year, rfc, page, pageSize, ct));
 
-    [HttpGet("{id:guid}")]
-    public async Task<ActionResult<CfdiDetail>> Get(Guid id, CancellationToken ct) =>
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<CfdiDetail>> Get(int id, CancellationToken ct) =>
         Ok(await cfdiService.GetAsync(User.GetUserId(), id, ct));
 }

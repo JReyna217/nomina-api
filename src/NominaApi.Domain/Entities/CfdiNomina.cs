@@ -4,8 +4,8 @@ namespace NominaApi.Domain.Entities;
 
 public class CfdiNomina
 {
-    public Guid Id { get; set; }
-    public Guid UserId { get; set; }
+    public int Id { get; set; }
+    public int UserId { get; set; }
     public string Uuid { get; set; } = string.Empty;
     public CfdiVersion Version { get; set; }
     public TipoNomina TipoNomina { get; set; }

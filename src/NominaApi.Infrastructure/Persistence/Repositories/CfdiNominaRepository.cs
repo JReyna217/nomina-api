@@ -32,7 +32,7 @@ public sealed class CfdiNominaRepository(ApplicationDbContext db) : ICfdiNominaR
     }
 
     public async Task<(IReadOnlyList<CfdiNomina> Items, int Total)> ListAsync(
-        Guid userId, int? year, string? rfc, int page, int pageSize, CancellationToken ct = default)
+        int userId, int? year, string? rfc, int page, int pageSize, CancellationToken ct = default)
     {
         var query = Filtered(userId, year, rfc);
         var total = await query.CountAsync(ct);
@@ -43,35 +43,35 @@ public sealed class CfdiNominaRepository(ApplicationDbContext db) : ICfdiNominaR
         return (items, total);
     }
 
-    public Task<CfdiNomina?> GetByIdAsync(Guid userId, Guid id, CancellationToken ct = default) =>
+    public Task<CfdiNomina?> GetByIdAsync(int userId, int id, CancellationToken ct = default) =>
         db.CfdiNominas.AsNoTracking()
             .Include(c => c.Partidas)
             .FirstOrDefaultAsync(c => c.UserId == userId && c.Id == id, ct);
 
-    public async Task<DashboardFilters> GetFiltersAsync(Guid userId, CancellationToken ct = default)
+    public async Task<DashboardFilters> GetFiltersAsync(int userId, CancellationToken ct = default)
     {
         var years = await YearsQuery(userId).ToListAsync(ct);
         var emisores = await EmisoresQuery(userId).ToListAsync(ct);
         return new DashboardFilters(years, emisores);
     }
 
-    internal IQueryable<int> YearsQuery(Guid userId) =>
+    internal IQueryable<int> YearsQuery(int userId) =>
         db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId)
             .Select(c => c.FechaPago.Year).Distinct()
             .OrderByDescending(y => y);
 
     // El OrderBy va antes de proyectar al record: EF no traduce ordenar sobre un constructor.
-    internal IQueryable<EmisorOption> EmisoresQuery(Guid userId) =>
+    internal IQueryable<EmisorOption> EmisoresQuery(int userId) =>
         db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId)
             .GroupBy(c => c.EmisorRfc)
             .OrderBy(g => g.Max(c => c.EmisorNombre))
             .Select(g => new EmisorOption(g.Key, g.Max(c => c.EmisorNombre)!));
 
     public async Task<IReadOnlyList<MonthlyTotals>> GetMonthlyTotalsAsync(
-        Guid userId, int year, string? rfc, CancellationToken ct = default) =>
+        int userId, int year, string? rfc, CancellationToken ct = default) =>
         await MonthlyTotalsQuery(userId, year, rfc).ToListAsync(ct);
 
-    internal IQueryable<MonthlyTotals> MonthlyTotalsQuery(Guid userId, int year, string? rfc) =>
+    internal IQueryable<MonthlyTotals> MonthlyTotalsQuery(int userId, int year, string? rfc) =>
         Filtered(userId, year, rfc)
             .GroupBy(c => c.FechaPago.Month)
             .OrderBy(g => g.Key)
@@ -84,7 +84,7 @@ public sealed class CfdiNominaRepository(ApplicationDbContext db) : ICfdiNominaR
                 g.Count()));
 
     /// <summary>Base de toda consulta: siempre restringida al usuario autenticado.</summary>
-    internal IQueryable<CfdiNomina> Filtered(Guid userId, int? year, string? rfc)
+    internal IQueryable<CfdiNomina> Filtered(int userId, int? year, string? rfc)
     {
         var q = db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId);
 

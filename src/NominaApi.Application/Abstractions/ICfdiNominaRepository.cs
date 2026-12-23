@@ -10,13 +10,13 @@ public interface ICfdiNominaRepository
     Task<bool> TryAddAsync(CfdiNomina cfdi, CancellationToken ct = default);
 
     Task<(IReadOnlyList<CfdiNomina> Items, int Total)> ListAsync(
-        Guid userId, int? year, string? rfc, int page, int pageSize, CancellationToken ct = default);
+        int userId, int? year, string? rfc, int page, int pageSize, CancellationToken ct = default);
 
-    Task<CfdiNomina?> GetByIdAsync(Guid userId, Guid id, CancellationToken ct = default);
+    Task<CfdiNomina?> GetByIdAsync(int userId, int id, CancellationToken ct = default);
 
-    Task<DashboardFilters> GetFiltersAsync(Guid userId, CancellationToken ct = default);
+    Task<DashboardFilters> GetFiltersAsync(int userId, CancellationToken ct = default);
 
     /// <summary>Totales por mes (solo meses con datos), agrupados por mes de FechaPago.</summary>
     Task<IReadOnlyList<MonthlyTotals>> GetMonthlyTotalsAsync(
-        Guid userId, int year, string? rfc, CancellationToken ct = default);
+        int userId, int year, string? rfc, CancellationToken ct = default);
 }

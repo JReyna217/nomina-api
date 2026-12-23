@@ -8,7 +8,7 @@ namespace NominaApi.Application.Services;
 public sealed class CfdiService(ICfdiNominaRepository repository, IEncryptionService encryption) : ICfdiService
 {
     public async Task<PagedResult<CfdiListItem>> ListAsync(
-        Guid userId, int? year, string? rfc, int page, int pageSize, CancellationToken ct = default)
+        int userId, int? year, string? rfc, int page, int pageSize, CancellationToken ct = default)
     {
         page = Math.Max(1, page);
         pageSize = Math.Clamp(pageSize, 1, 100);
@@ -24,7 +24,7 @@ public sealed class CfdiService(ICfdiNominaRepository repository, IEncryptionSer
         return new PagedResult<CfdiListItem>(dtos, page, pageSize, total);
     }
 
-    public async Task<CfdiDetail> GetAsync(Guid userId, Guid id, CancellationToken ct = default)
+    public async Task<CfdiDetail> GetAsync(int userId, int id, CancellationToken ct = default)
     {
         // Filtra por userId: un CFDI ajeno es indistinguible de uno inexistente (404).
         var c = await repository.GetByIdAsync(userId, id, ct)
@@ -50,10 +50,10 @@ public sealed class CfdiService(ICfdiNominaRepository repository, IEncryptionSer
 
 public sealed class DashboardService(ICfdiNominaRepository repository) : IDashboardService
 {
-    public Task<DashboardFilters> GetFiltersAsync(Guid userId, CancellationToken ct = default) =>
+    public Task<DashboardFilters> GetFiltersAsync(int userId, CancellationToken ct = default) =>
         repository.GetFiltersAsync(userId, ct);
 
-    public async Task<DashboardSummary> GetSummaryAsync(Guid userId, int? year, string? rfc, CancellationToken ct = default)
+    public async Task<DashboardSummary> GetSummaryAsync(int userId, int? year, string? rfc, CancellationToken ct = default)
     {
         if (year is < 2000 or > 2100)
             throw new BadRequestException("El año es inválido.");

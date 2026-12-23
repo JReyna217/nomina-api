@@ -163,10 +163,10 @@ public class CfdiBatchProcessorTests
             return Task.FromResult(true);
         }
 
-        public Task<(IReadOnlyList<CfdiNomina>, int)> ListAsync(Guid u, int? y, string? r, int p, int ps, CancellationToken ct = default) => throw new NotImplementedException();
-        public Task<CfdiNomina?> GetByIdAsync(Guid u, Guid id, CancellationToken ct = default) => throw new NotImplementedException();
-        public Task<DashboardFilters> GetFiltersAsync(Guid u, CancellationToken ct = default) => throw new NotImplementedException();
-        public Task<IReadOnlyList<MonthlyTotals>> GetMonthlyTotalsAsync(Guid u, int y, string? r, CancellationToken ct = default) => throw new NotImplementedException();
+        public Task<(IReadOnlyList<CfdiNomina>, int)> ListAsync(int u, int? y, string? r, int p, int ps, CancellationToken ct = default) => throw new NotImplementedException();
+        public Task<CfdiNomina?> GetByIdAsync(int u, int id, CancellationToken ct = default) => throw new NotImplementedException();
+        public Task<DashboardFilters> GetFiltersAsync(int u, CancellationToken ct = default) => throw new NotImplementedException();
+        public Task<IReadOnlyList<MonthlyTotals>> GetMonthlyTotalsAsync(int u, int y, string? r, CancellationToken ct = default) => throw new NotImplementedException();
     }
 
     private static (CfdiBatchProcessorService svc, FakeRepo repo) Create(int maxKb = 512, int maxFiles = 5)
@@ -192,7 +192,7 @@ public class CfdiBatchProcessorTests
     public async Task Batch_ReportsSuccessDuplicateAndErrors_WithoutAborting()
     {
         var (svc, repo) = Create(maxKb: 8, maxFiles: 10);
-        var user = Guid.NewGuid();
+        const int user = 7;
         var good = CfdiSamples.Build("4.0");
         var other = CfdiSamples.Build("3.3", uuid: "AAAAAAAA-0000-0000-0000-000000000001");
 
@@ -212,7 +212,7 @@ public class CfdiBatchProcessorTests
         Assert.Equal(3, result.Errors);
         Assert.Equal(UploadStatus.Duplicate, result.Files[1].Status);
         Assert.All(repo.Saved, c => Assert.Equal(user, c.UserId));
-        Assert.All(repo.Saved.SelectMany(c => c.Partidas), p => Assert.NotEqual(Guid.Empty, p.CfdiNominaId));
+        Assert.All(repo.Saved.SelectMany(c => c.Partidas), p => Assert.True(p.CfdiNominaId >= 0));
     }
 
     [Fact]
@@ -220,8 +220,8 @@ public class CfdiBatchProcessorTests
     {
         var (svc, repo) = Create();
         var xml = CfdiSamples.Build("4.0");
-        var a = await svc.ProcessAsync(Guid.NewGuid(), [File("a.xml", xml)]);
-        var b = await svc.ProcessAsync(Guid.NewGuid(), [File("a.xml", xml)]);
+        var a = await svc.ProcessAsync(1, [File("a.xml", xml)]);
+        var b = await svc.ProcessAsync(2, [File("a.xml", xml)]);
         Assert.Equal(1, a.Processed);
         Assert.Equal(1, b.Processed); // otro usuario puede subir el mismo UUID
         Assert.Equal(2, repo.Saved.Count);
@@ -232,7 +232,7 @@ public class CfdiBatchProcessorTests
     {
         var (svc, repo) = Create();
         repo.Fail = c => c.Uuid.StartsWith("AAAA");
-        var result = await svc.ProcessAsync(Guid.NewGuid(),
+        var result = await svc.ProcessAsync(3,
         [
             File("boom.xml", CfdiSamples.Build("4.0", uuid: "AAAAAAAA-0000-0000-0000-000000000009")),
             File("fine.xml", CfdiSamples.Build("4.0"))
@@ -246,11 +246,11 @@ public class CfdiBatchProcessorTests
     public async Task SanitizesFileNames_AndEnforcesBatchLimits()
     {
         var (svc, _) = Create(maxFiles: 2);
-        var r = await svc.ProcessAsync(Guid.NewGuid(), [File("..\\..\\etc\\passwd.txt", "x")]);
+        var r = await svc.ProcessAsync(3, [File("..\\..\\etc\\passwd.txt", "x")]);
         Assert.Equal("passwd.txt", r.Files[0].FileName);
 
-        await Assert.ThrowsAsync<BadRequestException>(() => svc.ProcessAsync(Guid.NewGuid(), []));
-        await Assert.ThrowsAsync<BadRequestException>(() => svc.ProcessAsync(Guid.NewGuid(),
+        await Assert.ThrowsAsync<BadRequestException>(() => svc.ProcessAsync(3, []));
+        await Assert.ThrowsAsync<BadRequestException>(() => svc.ProcessAsync(3,
             [File("1.xml", "x"), File("2.xml", "x"), File("3.xml", "x")]));
     }
 }

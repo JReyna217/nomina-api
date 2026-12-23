@@ -9,7 +9,7 @@ public interface IAuthService
     Task<AuthResponse> VerifyMfaAsync(VerifyMfaRequest request, CancellationToken ct = default);
     Task<AuthResponse> RefreshAsync(RefreshRequest request, CancellationToken ct = default);
     Task LogoutAsync(LogoutRequest request, CancellationToken ct = default);
-    Task<MfaSetupResponse> SetupMfaAsync(Guid userId, CancellationToken ct = default);
-    Task<MfaConfirmResponse> ConfirmMfaAsync(Guid userId, MfaConfirmRequest request, CancellationToken ct = default);
-    Task DisableMfaAsync(Guid userId, MfaDisableRequest request, CancellationToken ct = default);
+    Task<MfaSetupResponse> SetupMfaAsync(int userId, CancellationToken ct = default);
+    Task<MfaConfirmResponse> ConfirmMfaAsync(int userId, MfaConfirmRequest request, CancellationToken ct = default);
+    Task DisableMfaAsync(int userId, MfaDisableRequest request, CancellationToken ct = default);
 }

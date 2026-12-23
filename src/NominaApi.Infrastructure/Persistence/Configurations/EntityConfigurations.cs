@@ -10,6 +10,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
     {
         b.ToTable("users");
         b.HasKey(x => x.Id);
+        b.Property(x => x.Id).UseIdentityByDefaultColumn(); // id secuencial (identity)
         b.Property(x => x.Email).IsRequired().HasMaxLength(150);
         b.HasIndex(x => x.Email).IsUnique();
         b.Property(x => x.PasswordHash).IsRequired().HasMaxLength(256);
@@ -27,6 +28,7 @@ public class RefreshTokenConfiguration : IEntityTypeConfiguration<RefreshToken>
     {
         b.ToTable("refresh_tokens");
         b.HasKey(x => x.Id);
+        b.Property(x => x.Id).UseIdentityByDefaultColumn(); // id secuencial (identity)
         b.Property(x => x.TokenHash).IsRequired().HasMaxLength(256);
         b.HasIndex(x => x.TokenHash);
         b.HasOne(x => x.User)
@@ -42,6 +44,7 @@ public class CfdiNominaConfiguration : IEntityTypeConfiguration<CfdiNomina>
     {
         b.ToTable("cfdi_nominas");
         b.HasKey(x => x.Id);
+        b.Property(x => x.Id).UseIdentityByDefaultColumn(); // id secuencial (identity)
 
         b.Property(x => x.Uuid).IsRequired().HasMaxLength(36);
         b.HasIndex(x => new { x.UserId, x.Uuid }).IsUnique();
@@ -83,6 +86,7 @@ public class CfdiNominaPartidaConfiguration : IEntityTypeConfiguration<CfdiNomin
     {
         b.ToTable("cfdi_nomina_partidas");
         b.HasKey(x => x.Id);
+        b.Property(x => x.Id).UseIdentityByDefaultColumn(); // id secuencial (identity)
 
         b.Property(x => x.TipoMovimiento).HasConversion<int>();
         b.Property(x => x.ClaveSat).IsRequired().HasMaxLength(10);

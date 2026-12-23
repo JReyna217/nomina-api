@@ -126,7 +126,6 @@ public abstract class CfdiNominaParserBase(IEncryptionService encryption) : ICfd
     private static CfdiNominaPartida NewPartida(TipoMovimientoNomina tipo, XElement e, string claveSatAttr,
         decimal gravado, decimal exento) => new()
     {
-        Id = Guid.NewGuid(),
         TipoMovimiento = tipo,
         ClaveSat = Required(e, claveSatAttr, 10),
         ClaveInterna = Required(e, "Clave", 20),

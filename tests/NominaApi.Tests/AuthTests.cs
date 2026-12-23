@@ -75,10 +75,10 @@ public class AuthServiceFlowTests
     private sealed class FakeUsers : IUserRepository
     {
         public List<User> Items { get; } = [];
-        public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default) => Task.FromResult(Items.FirstOrDefault(u => u.Id == id));
+        public Task<User?> GetByIdAsync(int id, CancellationToken ct = default) => Task.FromResult(Items.FirstOrDefault(u => u.Id == id));
         public Task<User?> GetByEmailAsync(string e, CancellationToken ct = default) => Task.FromResult(Items.FirstOrDefault(u => u.Email == e));
         public Task<bool> EmailExistsAsync(string e, CancellationToken ct = default) => Task.FromResult(Items.Any(u => u.Email == e));
-        public Task AddAsync(User u, CancellationToken ct = default) { Items.Add(u); return Task.CompletedTask; }
+        public Task AddAsync(User u, CancellationToken ct = default) { u.Id = Items.Count + 1; Items.Add(u); return Task.CompletedTask; }
         public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
     }
 
@@ -86,8 +86,8 @@ public class AuthServiceFlowTests
     {
         public List<RefreshToken> Items { get; } = [];
         public Task<RefreshToken?> GetByHashAsync(string h, CancellationToken ct = default) => Task.FromResult(Items.FirstOrDefault(t => t.TokenHash == h));
-        public Task AddAsync(RefreshToken t, CancellationToken ct = default) { Items.Add(t); return Task.CompletedTask; }
-        public Task RevokeAllForUserAsync(Guid id, DateTime at, CancellationToken ct = default)
+        public Task AddAsync(RefreshToken t, CancellationToken ct = default) { t.Id = Items.Count + 1; Items.Add(t); return Task.CompletedTask; }
+        public Task RevokeAllForUserAsync(int id, DateTime at, CancellationToken ct = default)
         { foreach (var t in Items.Where(t => t.UserId == id && t.RevokedAt == null)) t.RevokedAt = at; return Task.CompletedTask; }
         public Task SaveChangesAsync(CancellationToken ct = default) => Task.CompletedTask;
     }

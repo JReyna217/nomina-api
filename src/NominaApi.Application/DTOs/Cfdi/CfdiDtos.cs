@@ -24,7 +24,7 @@ public sealed record CfdiBatchResult(
 public sealed record CfdiFileInput(string FileName, long Length, Func<Stream> OpenRead);
 
 public sealed record CfdiListItem(
-    Guid Id,
+    int Id,
     string Uuid,
     int Version,
     int TipoNomina,
@@ -52,7 +52,7 @@ public sealed record CfdiPartidaDto(
     decimal TotalImporte);
 
 public sealed record CfdiDetail(
-    Guid Id,
+    int Id,
     string Uuid,
     int Version,
     int TipoNomina,

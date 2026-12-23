@@ -15,10 +15,10 @@ public interface ITokenService
     AccessTokenResult CreateAccessToken(User user);
 
     /// <summary>Token temporal (3-5 min) que solo sirve para /api/auth/verify-mfa.</summary>
-    string CreateMfaChallengeToken(Guid userId);
+    string CreateMfaChallengeToken(int userId);
 
     /// <summary>Devuelve el UserId si el token de desafío es válido; null en otro caso.</summary>
-    Task<Guid?> ValidateMfaChallengeTokenAsync(string token);
+    Task<int?> ValidateMfaChallengeTokenAsync(string token);
 
     string GenerateRefreshToken();
 

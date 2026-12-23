@@ -17,7 +17,7 @@ public sealed class CfdiBatchProcessorService(
     private readonly UploadSettings _settings = options.Value;
 
     public async Task<CfdiBatchResult> ProcessAsync(
-        Guid userId, IReadOnlyList<CfdiFileInput> files, CancellationToken ct = default)
+        int userId, IReadOnlyList<CfdiFileInput> files, CancellationToken ct = default)
     {
         if (files.Count == 0)
             throw new BadRequestException("Debes enviar al menos un archivo XML.");
@@ -40,7 +40,7 @@ public sealed class CfdiBatchProcessorService(
             results);
     }
 
-    private async Task<CfdiFileResult> ProcessFileAsync(Guid userId, CfdiFileInput file, CancellationToken ct)
+    private async Task<CfdiFileResult> ProcessFileAsync(int userId, CfdiFileInput file, CancellationToken ct)
     {
         var name = SafeName(file.FileName);
         try
@@ -61,11 +61,7 @@ public sealed class CfdiBatchProcessorService(
             var parser = parserFactory.Create(bytes);
             var cfdi = parser.Parse(bytes);
 
-            cfdi.Id = Guid.NewGuid();
             cfdi.UserId = userId; // siempre el del token, nunca del cliente
-            foreach (var partida in cfdi.Partidas)
-                partida.CfdiNominaId = cfdi.Id;
-
             // Inserción atómica por archivo (CFDI + partidas en una sola transacción).
             var added = await repository.TryAddAsync(cfdi, ct);
 

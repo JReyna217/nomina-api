@@ -27,7 +27,7 @@ public sealed record MfaDisableRequest(
     [Required, StringLength(128)] string Password,
     [Required, RegularExpression(@"^\d{6}$", ErrorMessage = "El código debe tener 6 dígitos.")] string Code);
 
-public sealed record UserInfo(Guid Id, string Email, string FullName, bool MfaEnabled);
+public sealed record UserInfo(int Id, string Email, string FullName, bool MfaEnabled);
 
 public sealed record AuthResponse(
     string AccessToken,

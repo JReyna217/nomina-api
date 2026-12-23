@@ -5,8 +5,8 @@ namespace NominaApi.Domain.Entities;
 
 public class CfdiNominaPartida
 {
-    public Guid Id { get; set; }
-    public Guid CfdiNominaId { get; set; }
+    public int Id { get; set; }
+    public int CfdiNominaId { get; set; }
     public TipoMovimientoNomina TipoMovimiento { get; set; }
     public string ClaveSat { get; set; } = string.Empty;
     public string ClaveInterna { get; set; } = string.Empty;

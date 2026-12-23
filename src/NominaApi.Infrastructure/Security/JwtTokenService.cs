@@ -42,7 +42,7 @@ public sealed class JwtTokenService(IOptions<JwtSettings> options) : ITokenServi
         return new AccessTokenResult(_handler.CreateToken(descriptor), expires);
     }
 
-    public string CreateMfaChallengeToken(Guid userId)
+    public string CreateMfaChallengeToken(int userId)
     {
         var descriptor = new SecurityTokenDescriptor
         {
@@ -60,7 +60,7 @@ public sealed class JwtTokenService(IOptions<JwtSettings> options) : ITokenServi
         return _handler.CreateToken(descriptor);
     }
 
-    public async Task<Guid?> ValidateMfaChallengeTokenAsync(string token)
+    public async Task<int?> ValidateMfaChallengeTokenAsync(string token)
     {
         var result = await _handler.ValidateTokenAsync(token, new TokenValidationParameters
         {
@@ -79,7 +79,7 @@ public sealed class JwtTokenService(IOptions<JwtSettings> options) : ITokenServi
 
         var purpose = result.ClaimsIdentity.FindFirst(PurposeClaim)?.Value;
         var sub = result.ClaimsIdentity.FindFirst(JwtRegisteredClaimNames.Sub)?.Value;
-        return purpose == MfaChallengePurpose && Guid.TryParse(sub, out var id) ? id : null;
+        return purpose == MfaChallengePurpose && int.TryParse(sub, out var id) ? id : null;
     }
 
     public string GenerateRefreshToken() =>

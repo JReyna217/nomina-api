@@ -45,8 +45,7 @@ public sealed partial class AuthService(
 
         var user = new User
         {
-            Id = Guid.NewGuid(),
-            Email = email,
+                Email = email,
             FullName = request.FullName.Trim(),
             PasswordHash = hasher.Hash(request.Password),
             MfaEnabled = false,
@@ -155,7 +154,7 @@ public sealed partial class AuthService(
 
     // ---------------------------------------------------------------- MFA
 
-    public async Task<MfaSetupResponse> SetupMfaAsync(Guid userId, CancellationToken ct = default)
+    public async Task<MfaSetupResponse> SetupMfaAsync(int userId, CancellationToken ct = default)
     {
         var user = await GetUserAsync(userId, ct);
         if (user.MfaEnabled)
@@ -169,7 +168,7 @@ public sealed partial class AuthService(
         return new MfaSetupResponse(secret, totp.BuildOtpAuthUri(user.Email, secret));
     }
 
-    public async Task<MfaConfirmResponse> ConfirmMfaAsync(Guid userId, MfaConfirmRequest request, CancellationToken ct = default)
+    public async Task<MfaConfirmResponse> ConfirmMfaAsync(int userId, MfaConfirmRequest request, CancellationToken ct = default)
     {
         var user = await GetUserAsync(userId, ct);
         if (user.MfaEnabled)
@@ -191,7 +190,7 @@ public sealed partial class AuthService(
         return new MfaConfirmResponse(generated.PlainCodes);
     }
 
-    public async Task DisableMfaAsync(Guid userId, MfaDisableRequest request, CancellationToken ct = default)
+    public async Task DisableMfaAsync(int userId, MfaDisableRequest request, CancellationToken ct = default)
     {
         var user = await GetUserAsync(userId, ct);
         if (!user.MfaEnabled || string.IsNullOrEmpty(user.EncryptedMfaSecret))
@@ -214,7 +213,7 @@ public sealed partial class AuthService(
 
     // ---------------------------------------------------------------- helpers
 
-    private async Task<User> GetUserAsync(Guid userId, CancellationToken ct) =>
+    private async Task<User> GetUserAsync(int userId, CancellationToken ct) =>
         await users.GetByIdAsync(userId, ct) ?? throw new UnauthorizedAppException("Usuario no encontrado.");
 
     private async Task<AuthResponse> IssueTokensAsync(User user, CancellationToken ct)
@@ -225,8 +224,7 @@ public sealed partial class AuthService(
 
         await refreshTokens.AddAsync(new RefreshToken
         {
-            Id = Guid.NewGuid(),
-            UserId = user.Id,
+                UserId = user.Id,
             TokenHash = tokens.HashToken(rawRefresh),
             CreatedAt = now,
             ExpiresAt = now.AddDays(_jwt.RefreshTokenExpirationDays)

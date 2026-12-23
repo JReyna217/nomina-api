@@ -14,17 +14,17 @@ public class CfdiQueryTranslationTests
         using var db = new ApplicationDbContext(options);
         var repo = new CfdiNominaRepository(db);
 
-        var monthly = repo.MonthlyTotalsQuery(Guid.NewGuid(), 2026, "EKU9003173C9").ToQueryString();
+        var monthly = repo.MonthlyTotalsQuery(1, 2026, "EKU9003173C9").ToQueryString();
         Assert.Contains("\"UserId\" =", monthly);
         Assert.Matches("(?i)(extract\\(month|date_part)", monthly);
         Assert.Contains("GROUP BY", monthly);
         Assert.Contains("\"EmisorRfc\" =", monthly);
 
-        var uid = Guid.NewGuid();
+        var uid = 1;
         Assert.Contains("UserId", repo.YearsQuery(uid).ToQueryString());
         Assert.Contains("GROUP BY", repo.EmisoresQuery(uid).ToQueryString());
 
-        var list = repo.Filtered(Guid.NewGuid(), null, null).ToQueryString();
+        var list = repo.Filtered(1, null, null).ToQueryString();
         Assert.Contains("\"UserId\" =", list);
     }
 }

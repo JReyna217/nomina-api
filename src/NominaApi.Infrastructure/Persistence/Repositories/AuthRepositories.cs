@@ -6,7 +6,7 @@ namespace NominaApi.Infrastructure.Persistence.Repositories;
 
 public sealed class UserRepository(ApplicationDbContext db) : IUserRepository
 {
-    public Task<User?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
+    public Task<User?> GetByIdAsync(int id, CancellationToken ct = default) =>
         db.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
 
     public Task<User?> GetByEmailAsync(string normalizedEmail, CancellationToken ct = default) =>
@@ -29,7 +29,7 @@ public sealed class RefreshTokenRepository(ApplicationDbContext db) : IRefreshTo
     public async Task AddAsync(RefreshToken token, CancellationToken ct = default) =>
         await db.RefreshTokens.AddAsync(token, ct);
 
-    public Task RevokeAllForUserAsync(Guid userId, DateTime revokedAt, CancellationToken ct = default) =>
+    public Task RevokeAllForUserAsync(int userId, DateTime revokedAt, CancellationToken ct = default) =>
         db.RefreshTokens
             .Where(t => t.UserId == userId && t.RevokedAt == null)
             .ExecuteUpdateAsync(s => s.SetProperty(t => t.RevokedAt, revokedAt), ct);
