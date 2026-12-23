@@ -1,19 +1,31 @@
 using System.Text;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Http.Features;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using NominaApi.API.Middleware;
 using NominaApi.Application;
+using NominaApi.Application.Settings;
 using NominaApi.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddApplication();
+builder.Services.AddApplication(builder.Configuration);
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // MVC controllers (no Minimal APIs)
 builder.Services.AddControllers();
+
+// Límites de carga alineados con UploadSettings
+var upload = builder.Configuration.GetSection("UploadSettings").Get<UploadSettings>() ?? new UploadSettings();
+var maxBodyBytes = (long)upload.MaxFilesPerBatch * upload.MaxFileSizeKb * 1024 + 1024 * 1024; // + holgura multipart
+builder.Services.Configure<FormOptions>(o =>
+{
+    o.MultipartBodyLengthLimit = maxBodyBytes;
+    o.ValueCountLimit = upload.MaxFilesPerBatch + 20;
+});
+builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = maxBodyBytes);
 
 // Autenticación JWT
 var jwt = builder.Configuration.GetSection("JwtSettings");

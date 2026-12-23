@@ -1,10 +1,9 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using NominaApi.API.Extensions;
 using NominaApi.Application.Abstractions;
 using NominaApi.Application.DTOs.Auth;
-using NominaApi.Application.Exceptions;
 
 namespace NominaApi.API.Controllers;
 
@@ -65,11 +64,5 @@ public class AuthController(IAuthService auth) : ControllerBase
         return NoContent();
     }
 
-    private Guid GetUserId()
-    {
-        var sub = User.FindFirstValue("sub") ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
-        return Guid.TryParse(sub, out var id)
-            ? id
-            : throw new UnauthorizedAppException("Token inválido.");
-    }
+    private Guid GetUserId() => User.GetUserId();
 }
