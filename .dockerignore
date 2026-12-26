@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+**/.idea/
+.git/
+.gitignore
+.github/
+tests/
+**/*.user
+**/appsettings.*.local.json
+**/secrets.json
+Dockerfile
+.dockerignore
+**/.DS_Store
