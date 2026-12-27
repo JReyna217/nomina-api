@@ -21,8 +21,10 @@ public class CfdiQueryTranslationTests
         Assert.Contains("\"EmisorRfc\" =", monthly);
 
         var uid = 1;
-        Assert.Contains("UserId", repo.YearsQuery(uid).ToQueryString());
-        Assert.Contains("GROUP BY", repo.EmisoresQuery(uid).ToQueryString());
+        var emisorYears = repo.EmisorYearsQuery(uid).ToQueryString();
+        Assert.Contains("\"UserId\" =", emisorYears);
+        Assert.Contains("GROUP BY", emisorYears);
+        Assert.Matches("(?i)(extract\\(year|date_part)", emisorYears);
 
         var list = repo.Filtered(1, null, null).ToQueryString();
         Assert.Contains("\"UserId\" =", list);
