@@ -50,22 +50,29 @@ public sealed class CfdiNominaRepository(ApplicationDbContext db) : ICfdiNominaR
 
     public async Task<DashboardFilters> GetFiltersAsync(int userId, CancellationToken ct = default)
     {
-        var years = await YearsQuery(userId).ToListAsync(ct);
-        var emisores = await EmisoresQuery(userId).ToListAsync(ct);
+        var rows = await EmisorYearsQuery(userId).ToListAsync(ct);
+
+        var years = rows.Select(r => r.Year).Distinct()
+            .OrderByDescending(y => y).ToList();
+
+        var emisores = rows.GroupBy(r => r.Rfc)
+            .Select(g => new EmisorOption(
+                g.Key,
+                g.Max(r => r.Nombre)!,
+                g.Select(r => r.Year).Distinct().OrderByDescending(y => y).ToList()))
+            .OrderBy(e => e.Nombre)
+            .ToList();
+
         return new DashboardFilters(years, emisores);
     }
 
-    internal IQueryable<int> YearsQuery(int userId) =>
-        db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId)
-            .Select(c => c.FechaPago.Year).Distinct()
-            .OrderByDescending(y => y);
+    internal sealed record EmisorYearRow(string Rfc, string Nombre, int Year);
 
-    // El OrderBy va antes de proyectar al record: EF no traduce ordenar sobre un constructor.
-    internal IQueryable<EmisorOption> EmisoresQuery(int userId) =>
-        db.CfdiNominas.AsNoTracking().Where(c => c.UserId == userId)
-            .GroupBy(c => c.EmisorRfc)
-            .OrderBy(g => g.Max(c => c.EmisorNombre))
-            .Select(g => new EmisorOption(g.Key, g.Max(c => c.EmisorNombre)!));
+    internal IQueryable<EmisorYearRow> EmisorYearsQuery(int userId) =>
+        db.CfdiNominas.AsNoTracking()
+            .Where(c => c.UserId == userId)
+            .GroupBy(c => new { c.EmisorRfc, c.FechaPago.Year })
+            .Select(g => new EmisorYearRow(g.Key.EmisorRfc, g.Max(c => c.EmisorNombre)!, g.Key.Year));
 
     public async Task<IReadOnlyList<MonthlyTotals>> GetMonthlyTotalsAsync(
         int userId, int year, string? rfc, CancellationToken ct = default) =>

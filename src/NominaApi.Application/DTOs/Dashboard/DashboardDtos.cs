@@ -1,6 +1,6 @@
 namespace NominaApi.Application.DTOs.Dashboard;
 
-public sealed record EmisorOption(string Rfc, string Nombre);
+public sealed record EmisorOption(string Rfc, string Nombre, IReadOnlyList<int> Years);
 
 public sealed record DashboardFilters(IReadOnlyList<int> Years, IReadOnlyList<EmisorOption> Emisores);
 
